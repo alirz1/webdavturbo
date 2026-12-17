@@ -1,4 +1,4 @@
-module github.com/alirz1/davstation
+module github.com/alirz1/webdavturbo
 
 go 1.26.0
 

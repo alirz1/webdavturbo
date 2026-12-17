@@ -85,14 +85,14 @@ func TestSyncCollection(t *testing.T) {
 		t.Fatalf("level 1 got %v", keys(got))
 	}
 	// invalid tokens
-	_, _, r = syncReport(e, "/s/", "http://davstation.invalid/sync/bogus/1", "infinite", 0)
+	_, _, r = syncReport(e, "/s/", "http://webdavturbo.invalid/sync/bogus/1", "infinite", 0)
 	e.want(r, 403, "bad token")
 	if !strings.Contains(r.body, "valid-sync-token") {
 		t.Fatalf("missing precondition: %s", r.body)
 	}
 	// sync-token live property
 	pr := e.do("alice", "PROPFIND", "/s/", map[string]string{"Depth": "0"}, `<?xml version="1.0"?><D:propfind xmlns:D="DAV:"><D:prop><D:sync-token/><D:supported-report-set/></D:prop></D:propfind>`)
-	if !strings.Contains(pr.body, "http://davstation.invalid/sync/") || !strings.Contains(pr.body, "<D:sync-collection/>") {
+	if !strings.Contains(pr.body, "http://webdavturbo.invalid/sync/") || !strings.Contains(pr.body, "<D:sync-collection/>") {
 		t.Fatalf("sync props missing:\n%s", pr.body)
 	}
 	// unsupported report

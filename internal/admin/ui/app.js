@@ -1,4 +1,4 @@
-// DavStation settings app. Plain DOM, no dependencies. All user data is
+// WebDAV Turbo settings app. Plain DOM, no dependencies. All user data is
 // inserted with textContent / value, never as HTML.
 "use strict";
 
@@ -88,7 +88,7 @@ async function api(name, body) {
   if (body !== undefined) {
     opts.method = "POST";
     opts.headers["Content-Type"] = "application/json";
-    opts.headers["X-DavStation-CSRF"] = S.state ? S.state.csrf : "";
+    opts.headers["X-WebDAVTurbo-CSRF"] = S.state ? S.state.csrf : "";
     opts.body = JSON.stringify(body);
   }
   const res = await fetch("?api=" + name, Object.assign({ credentials: "same-origin" }, opts));
@@ -212,8 +212,8 @@ function folderSelect(share, i) {
   const custom = el("input", { type: "text", value: cur, placeholder: "/volume1/folder/subfolder", hidden: known || !cur ? true : undefined,
     oninput: (e) => set(S.cfg, ["shares", i, "path"], e.target.value.trim()) });
   const f = folders.find((x) => x.path === cur);
-  const auto = cur === "" ? el("div", { class: "help", text: "Every shared folder on your volumes that sc-davstation can read is published under its own name, with the settings below. New shared folders appear within 30 seconds. Folders listed in other entries keep their own settings." }) : null;
-  const warn = f && !f.writable ? el("div", { class: "warnline", text: "WebDAV Turbo cannot write here. In Control Panel > Shared Folder > Edit > Permissions > System internal user, give sc-davstation Read/Write." }) : null;
+  const auto = cur === "" ? el("div", { class: "help", text: "Every shared folder on your volumes that sc-webdavturbo can read is published under its own name, with the settings below. New shared folders appear within 30 seconds. Folders listed in other entries keep their own settings." }) : null;
+  const warn = f && !f.writable ? el("div", { class: "warnline", text: "WebDAV Turbo cannot write here. In Control Panel > Shared Folder > Edit > Permissions > System internal user, give sc-webdavturbo Read/Write." }) : null;
   return el("div", {}, el("div", { class: "row" }, sel, custom), auto, warn);
 }
 
@@ -354,7 +354,7 @@ function panelLogging() {
     el("h2", { text: "Logging" }),
     el("div", { class: "grid" },
       field("Log level", select(["logging", "level"], [["info", "Info"], ["warn", "Warnings"], ["error", "Errors"], ["debug", "Debug (every request)"]], "info")),
-      field("Transfer log", textInput(["logging", "transfer_log"], { placeholder: "off, e.g. /var/packages/davstation/var/transfers.log" }), "One JSON line per upload, delete, move and copy."),
+      field("Transfer log", textInput(["logging", "transfer_log"], { placeholder: "off, e.g. /var/packages/webdavturbo/var/transfers.log" }), "One JSON line per upload, delete, move and copy."),
       field("", checkbox(["logging", "transfer_log_reads"], "Also log downloads", false)),
     ))];
 }
@@ -415,7 +415,7 @@ async function save() {
     } catch (e) { /* keep waiting */ }
   }
   await load().catch(() => {});
-  banner("Saved, but WebDAV Turbo is not answering yet. Check the log in /var/packages/davstation/var/davstation.log.", "error");
+  banner("Saved, but WebDAV Turbo is not answering yet. Check the log in /var/packages/webdavturbo/var/webdavturbo.log.", "error");
 }
 
 document.addEventListener("DOMContentLoaded", () => {

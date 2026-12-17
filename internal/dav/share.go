@@ -11,8 +11,8 @@ import (
 
 	"golang.org/x/text/unicode/norm"
 
-	"github.com/alirz1/davstation/internal/auth"
-	"github.com/alirz1/davstation/internal/config"
+	"github.com/alirz1/webdavturbo/internal/auth"
+	"github.com/alirz1/webdavturbo/internal/config"
 )
 
 // Share is a served directory.
@@ -33,7 +33,7 @@ const (
 )
 
 // uploadTempPrefix marks in-progress uploads; such files are hidden.
-const uploadTempPrefix = ".davstation-upload-"
+const uploadTempPrefix = ".webdavturbo-upload-"
 
 // systemNames are Synology system folders that are never listed or served.
 var systemNames = map[string]bool{
@@ -47,7 +47,7 @@ var systemNames = map[string]bool{
 	"@SynoEAStream":             true,
 	".@__thumb":                 true,
 	"@Recycle":                  true,
-	".davstation":               true,
+	".webdavturbo":              true,
 }
 
 // isHiddenName reports names that must never be visible or addressable.

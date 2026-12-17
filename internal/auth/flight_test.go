@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/alirz1/davstation/internal/config"
+	"github.com/alirz1/webdavturbo/internal/config"
 )
 
 // slowDSM is a Verifier that takes a while, like a DSM login on a busy NAS.

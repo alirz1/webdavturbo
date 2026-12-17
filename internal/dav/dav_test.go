@@ -19,9 +19,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/alirz1/davstation/internal/auth"
-	"github.com/alirz1/davstation/internal/config"
-	"github.com/alirz1/davstation/internal/store"
+	"github.com/alirz1/webdavturbo/internal/auth"
+	"github.com/alirz1/webdavturbo/internal/config"
+	"github.com/alirz1/webdavturbo/internal/store"
 )
 
 type env struct {
@@ -193,7 +193,7 @@ func TestPathSafety(t *testing.T) {
 	if strings.Contains(r.body, "link") || strings.Contains(r.body, "eaDir") {
 		t.Fatalf("hidden entries listed: %s", r.body)
 	}
-	e.want(e.do("alice", "PUT", "/s/.davstation-upload-x", nil, "x"), 404, "temp name")
+	e.want(e.do("alice", "PUT", "/s/.webdavturbo-upload-x", nil, "x"), 404, "temp name")
 }
 
 var hrefRe = regexp.MustCompile(`<D:href>([^<]*)</D:href>`)

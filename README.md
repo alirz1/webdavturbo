@@ -1,4 +1,4 @@
-# DavStation
+# WebDAV Turbo
 
 A fast WebDAV server for Synology DSM 7, packaged as a native SPK.
 
@@ -21,15 +21,15 @@ A fast WebDAV server for Synology DSM 7, packaged as a native SPK.
 
 ## Build
 
-    go build -trimpath -ldflags "-s -w -X main.version=0.1.0" ./cmd/davstation
+    go build -trimpath -ldflags "-s -w -X main.version=0.1.0" ./cmd/webdavturbo
 
 ## Run
 
-    davstation check-config -config davstation.yaml
-    davstation serve -config davstation.yaml
-    davstation hash-password      # bcrypt hash for an app password
+    webdavturbo check-config -config webdavturbo.yaml
+    webdavturbo serve -config webdavturbo.yaml
+    webdavturbo hash-password      # bcrypt hash for an app password
 
-See `davstation.example.yaml` for every option.
+See `webdavturbo.example.yaml` for every option.
 
 ## Tree endpoint
 

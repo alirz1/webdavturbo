@@ -8,14 +8,14 @@ import (
 
 // TestDevServer serves the settings app for manual checks:
 //
-//	DAVSTATION_ADMIN_DEV=127.0.0.1:18200 DAVSTATION_ADMIN_CONFIG=/path.yaml go test -run TestDevServer ./internal/admin
+//	WEBDAVTURBO_ADMIN_DEV=127.0.0.1:18200 WEBDAVTURBO_ADMIN_CONFIG=/path.yaml go test -run TestDevServer ./internal/admin
 func TestDevServer(t *testing.T) {
-	addr := os.Getenv("DAVSTATION_ADMIN_DEV")
+	addr := os.Getenv("WEBDAVTURBO_ADMIN_DEV")
 	if addr == "" {
-		t.Skip("set DAVSTATION_ADMIN_DEV to run")
+		t.Skip("set WEBDAVTURBO_ADMIN_DEV to run")
 	}
 	h := New(Options{
-		ConfigPath: os.Getenv("DAVSTATION_ADMIN_CONFIG"),
+		ConfigPath: os.Getenv("WEBDAVTURBO_ADMIN_CONFIG"),
 		Version:    "dev",
 		Authenticate: func(r *http.Request) (string, error) {
 			if r.Header.Get("X-Syno-Token") != "devtoken" {
@@ -33,9 +33,9 @@ func TestDevServer(t *testing.T) {
 	})
 	mux := http.NewServeMux()
 	mux.Handle("/", h)
-	// DAVSTATION_ADMIN_DEV_LOGIN=1 makes the fake DSM hand out the session token.
+	// WEBDAVTURBO_ADMIN_DEV_LOGIN=1 makes the fake DSM hand out the session token.
 	mux.HandleFunc("/webman/login.cgi", func(w http.ResponseWriter, r *http.Request) {
-		if os.Getenv("DAVSTATION_ADMIN_DEV_LOGIN") != "" {
+		if os.Getenv("WEBDAVTURBO_ADMIN_DEV_LOGIN") != "" {
 			w.Write([]byte(`{"SynoToken":"devtoken","success":true}`))
 			return
 		}

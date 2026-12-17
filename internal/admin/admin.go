@@ -1,6 +1,6 @@
-// Package admin implements the DavStation settings app. On DSM it runs as a CGI
-// program below /webman/3rdparty/davstation/, so it is reached through DSM's
-// own web server and login, independent of DavStation's ports. It edits the
+// Package admin implements the WebDAV Turbo settings app. On DSM it runs as a CGI
+// program below /webman/3rdparty/webdavturbo/, so it is reached through DSM's
+// own web server and login, independent of WebDAV Turbo's ports. It edits the
 // configuration file; the server notices the change and restarts itself.
 package admin
 
@@ -36,8 +36,8 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/alirz1/davstation/internal/auth"
-	"github.com/alirz1/davstation/internal/config"
+	"github.com/alirz1/webdavturbo/internal/auth"
+	"github.com/alirz1/webdavturbo/internal/config"
 )
 
 //go:embed ui/*
@@ -94,7 +94,7 @@ func New(o Options) http.Handler {
 // ServeCGI runs the settings app as a CGI program (admin-cgi subcommand).
 func ServeCGI(args []string, version string) error {
 	fs := flag.NewFlagSet("admin-cgi", flag.ContinueOnError)
-	cfg := fs.String("config", "davstation.yaml", "configuration file")
+	cfg := fs.String("config", "webdavturbo.yaml", "configuration file")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -164,7 +164,7 @@ func (h *handler) jsonOrPage(w http.ResponseWriter, r *http.Request, code int, m
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(code)
-	fmt.Fprintf(w, `<!DOCTYPE html><html><head><meta charset="utf-8"><title>WebDAV Turbo</title><link rel="stylesheet" href="?asset=app.css"></head><body><main class="notice"><h1>DavStation</h1><p>%s</p></main></body></html>`, htmlEscape(msg))
+	fmt.Fprintf(w, `<!DOCTYPE html><html><head><meta charset="utf-8"><title>WebDAV Turbo</title><link rel="stylesheet" href="?asset=app.css"></head><body><main class="notice"><h1>WebDAV Turbo</h1><p>%s</p></main></body></html>`, htmlEscape(msg))
 }
 
 var assetTypes = map[string]string{
@@ -242,7 +242,7 @@ func (h *handler) checkPost(w http.ResponseWriter, r *http.Request, userName str
 		return false
 	}
 	want, err := h.csrfToken(userName)
-	if err != nil || !hmac.Equal([]byte(r.Header.Get("X-DavStation-CSRF")), []byte(want)) {
+	if err != nil || !hmac.Equal([]byte(r.Header.Get("X-WebDAVTurbo-CSRF")), []byte(want)) {
 		writeJSON(w, http.StatusForbidden, map[string]any{"error": "session expired, reload the page"})
 		return false
 	}
@@ -451,7 +451,7 @@ func checkApplicable(c *config.Config, cur *config.Config) []string {
 	for _, s := range c.Shares {
 		fi, err := os.Stat(s.Path)
 		if err != nil || !fi.IsDir() {
-			out = append(out, fmt.Sprintf("shared folder %q: %s is not accessible to WebDAV Turbo (give sc-davstation permission in Control Panel > Shared Folder)", s.Name, s.Path))
+			out = append(out, fmt.Sprintf("shared folder %q: %s is not accessible to WebDAV Turbo (give sc-webdavturbo permission in Control Panel > Shared Folder)", s.Name, s.Path))
 		}
 	}
 	inUse := map[int]bool{}
@@ -506,7 +506,7 @@ func marshalConfig(c *config.Config) ([]byte, error) {
 	}
 	prune(&n, keep)
 	var buf bytes.Buffer
-	buf.WriteString("# WebDAV Turbo configuration, written by the settings app.\n# Every option: /var/packages/davstation/target/share/davstation.example.yaml\n\n")
+	buf.WriteString("# WebDAV Turbo configuration, written by the settings app.\n# Every option: /var/packages/webdavturbo/target/share/webdavturbo.example.yaml\n\n")
 	enc := yaml.NewEncoder(&buf)
 	enc.SetIndent(2)
 	if err := enc.Encode(&n); err != nil {
@@ -563,7 +563,7 @@ func prune(n *yaml.Node, keepEmpty map[string]bool) bool {
 // owner of the existing file (the settings app may run as another user).
 func writeConfig(path string, data []byte) error {
 	dir := filepath.Dir(path)
-	tmp, err := os.CreateTemp(dir, ".davstation.yaml.*")
+	tmp, err := os.CreateTemp(dir, ".webdavturbo.yaml.*")
 	if err != nil {
 		return err
 	}

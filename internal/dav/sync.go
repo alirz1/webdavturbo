@@ -4,7 +4,7 @@ package dav
 //
 // The change index (store/sync.go) remembers the ETag of every path it has seen.
 // Each sync request first rescans the requested subtree with the parallel
-// walker and records what changed, so changes made outside DavStation (SMB,
+// walker and records what changed, so changes made outside WebDAV Turbo (SMB,
 // File Station, Synology Drive, ...) are found as well. Only the changes are
 // then sent, which keeps repeated syncs of large trees small on slow links.
 
@@ -20,11 +20,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/alirz1/davstation/internal/store"
+	"github.com/alirz1/webdavturbo/internal/store"
 )
 
 const (
-	syncTokenPrefix    = "http://davstation.invalid/sync/"
+	syncTokenPrefix    = "http://webdavturbo.invalid/sync/"
 	tombstoneRetention = 30 * 24 * time.Hour
 	syncBatch          = 4096
 )

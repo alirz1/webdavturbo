@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/alirz1/davstation/internal/store"
+	"github.com/alirz1/webdavturbo/internal/store"
 )
 
 // Lock errors.

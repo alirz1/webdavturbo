@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/alirz1/davstation/internal/config"
+	"github.com/alirz1/webdavturbo/internal/config"
 )
 
 type tenv struct {
@@ -26,7 +26,7 @@ func newT(t *testing.T, cfg string) *tenv {
 	dir := t.TempDir()
 	share := filepath.Join(dir, "share")
 	os.MkdirAll(share, 0o755)
-	path := filepath.Join(dir, "davstation.yaml")
+	path := filepath.Join(dir, "webdavturbo.yaml")
 	cfg = strings.ReplaceAll(cfg, "SHARE", share)
 	if err := os.WriteFile(path, []byte(cfg), 0o600); err != nil {
 		t.Fatal(err)
@@ -63,7 +63,7 @@ func (e *tenv) save(csrf string, body any) (int, map[string]any) {
 	b, _ := json.Marshal(body)
 	req, _ := http.NewRequest("POST", e.srv.URL+"/?api=save", bytes.NewReader(b))
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("X-DavStation-CSRF", csrf)
+	req.Header.Set("X-WebDAVTurbo-CSRF", csrf)
 	res, err := http.DefaultClient.Do(req)
 	if err != nil {
 		e.t.Fatal(err)
@@ -160,7 +160,7 @@ func TestCSRFAndAccess(t *testing.T) {
 	}
 	req, _ := http.NewRequest("POST", e.srv.URL+"/?api=save", strings.NewReader("config=x"))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	req.Header.Set("X-DavStation-CSRF", st["csrf"].(string))
+	req.Header.Set("X-WebDAVTurbo-CSRF", st["csrf"].(string))
 	res, _ := http.DefaultClient.Do(req)
 	if res.StatusCode != 415 {
 		t.Fatalf("form post: %d", res.StatusCode)

@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/alirz1/davstation/internal/store"
+	"github.com/alirz1/webdavturbo/internal/store"
 )
 
 // lockTarget is a resource a write affects. deep includes its descendants.

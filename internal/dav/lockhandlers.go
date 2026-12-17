@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/alirz1/davstation/internal/store"
+	"github.com/alirz1/webdavturbo/internal/store"
 )
 
 // parseTimeout parses a Timeout header ("Second-3600, Infinite"); 0 means default.

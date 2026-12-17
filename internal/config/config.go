@@ -1,4 +1,4 @@
-// Package config loads and validates the DavStation YAML configuration.
+// Package config loads and validates the WebDAV Turbo YAML configuration.
 package config
 
 import (
@@ -91,7 +91,7 @@ type Auth struct {
 }
 
 // Share maps a URL prefix to a directory. A share with no path stands for
-// every shared folder DavStation can open on the DSM volumes; each one is
+// every shared folder WebDAV Turbo can open on the DSM volumes; each one is
 // published under its own name with this entry's settings.
 type Share struct {
 	Name          string     `yaml:"name"`
@@ -291,7 +291,7 @@ func Parse(data []byte) (*Config, error) {
 var VolumeGlob = "/volume[0-9]*"
 
 // ExpandAutoShares replaces a share entry with an empty path by one share per
-// shared folder found under VolumeGlob that DavStation can read. Folders that
+// shared folder found under VolumeGlob that WebDAV Turbo can read. Folders that
 // another entry already publishes (same name or same path) are left to that
 // entry. A name used on two volumes gets the volume as a suffix ("music-volume2").
 func (c *Config) ExpandAutoShares() error {
@@ -342,7 +342,7 @@ func (c *Config) ExpandAutoShares() error {
 	c.Shares = out
 	c.AutoShares = true
 	if len(c.Shares) == 0 {
-		return fmt.Errorf("config: no shared folder on %s is readable by WebDAV Turbo; give sc-davstation permission in Control Panel > Shared Folder > Edit > Permissions > System internal user", VolumeGlob)
+		return fmt.Errorf("config: no shared folder on %s is readable by WebDAV Turbo; give sc-webdavturbo permission in Control Panel > Shared Folder > Edit > Permissions > System internal user", VolumeGlob)
 	}
 	return nil
 }
@@ -426,7 +426,7 @@ func (c *Config) applyDefaults() {
 		c.DataDir = "./data"
 	}
 	if c.Auth.Realm == "" {
-		c.Auth.Realm = "DavStation"
+		c.Auth.Realm = "WebDAV Turbo"
 	}
 	if c.Auth.DSMURL == "" {
 		c.Auth.DSMURL = "http://127.0.0.1:5000"
@@ -435,7 +435,7 @@ func (c *Config) applyDefaults() {
 		c.Auth.InsecureBasic = "lan"
 	}
 	if c.Auth.DSMSession == "" {
-		c.Auth.DSMSession = "DavStation"
+		c.Auth.DSMSession = "WebDAV Turbo"
 	}
 	if c.Auth.CacheTTL == 0 {
 		c.Auth.CacheTTL = Duration(10 * time.Minute)
@@ -579,7 +579,7 @@ func (c *Config) Validate() error {
 		}
 		users[u.Name] = true
 		if !strings.HasPrefix(u.PasswordHash, "$2") {
-			add("users[%d].password_hash must be a bcrypt hash (use 'davstation hash-password')", i)
+			add("users[%d].password_hash must be a bcrypt hash (use 'webdavturbo hash-password')", i)
 		}
 	}
 	if len(c.Users) == 0 && !c.Auth.DSM && !anyAnonymous(c.Shares) {

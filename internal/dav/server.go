@@ -1,4 +1,4 @@
-// Package dav implements the DavStation WebDAV server.
+// Package dav implements the WebDAV Turbo WebDAV server.
 package dav
 
 import (
@@ -21,12 +21,12 @@ import (
 	"github.com/klauspost/compress/zstd"
 	"golang.org/x/sys/unix"
 
-	"github.com/alirz1/davstation/internal/auth"
-	"github.com/alirz1/davstation/internal/config"
-	"github.com/alirz1/davstation/internal/durable"
-	"github.com/alirz1/davstation/internal/ratelimit"
-	"github.com/alirz1/davstation/internal/store"
-	"github.com/alirz1/davstation/internal/xferlog"
+	"github.com/alirz1/webdavturbo/internal/auth"
+	"github.com/alirz1/webdavturbo/internal/config"
+	"github.com/alirz1/webdavturbo/internal/durable"
+	"github.com/alirz1/webdavturbo/internal/ratelimit"
+	"github.com/alirz1/webdavturbo/internal/store"
+	"github.com/alirz1/webdavturbo/internal/xferlog"
 )
 
 // Version is set at build time.
@@ -212,7 +212,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	sw := &statusWriter{ResponseWriter: w}
 	rq := &request{w: sw, r: r}
 	rq.ip, rq.secure = h.clientInfo(r)
-	w.Header().Set("Server", "DavStation/"+Version)
+	w.Header().Set("Server", "WebDAV Turbo/"+Version)
 
 	defer func() {
 		if v := recover(); v != nil {

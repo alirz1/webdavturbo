@@ -12,7 +12,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/alirz1/davstation/internal/store"
+	"github.com/alirz1/webdavturbo/internal/store"
 )
 
 // Live property names.

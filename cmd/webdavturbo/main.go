@@ -1,4 +1,4 @@
-// Command davstation is a fast WebDAV server for Synology NAS.
+// Command webdavturbo is a fast WebDAV server for Synology NAS.
 package main
 
 import (
@@ -30,24 +30,24 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/alirz1/davstation/internal/admin"
-	"github.com/alirz1/davstation/internal/auth"
-	"github.com/alirz1/davstation/internal/config"
-	"github.com/alirz1/davstation/internal/dav"
-	"github.com/alirz1/davstation/internal/store"
-	"github.com/alirz1/davstation/internal/xferlog"
+	"github.com/alirz1/webdavturbo/internal/admin"
+	"github.com/alirz1/webdavturbo/internal/auth"
+	"github.com/alirz1/webdavturbo/internal/config"
+	"github.com/alirz1/webdavturbo/internal/dav"
+	"github.com/alirz1/webdavturbo/internal/store"
+	"github.com/alirz1/webdavturbo/internal/xferlog"
 )
 
 var version = "dev"
 
 func usage() {
-	fmt.Fprintf(os.Stderr, `DavStation %s - fast WebDAV server
+	fmt.Fprintf(os.Stderr, `WebDAV Turbo %s - fast WebDAV server
 
 Usage:
-  davstation serve [-config FILE]       run the server
-  davstation check-config [-config FILE] validate a configuration file
-  davstation hash-password              read a password from stdin, print a bcrypt hash
-  davstation version                    print the version
+  webdavturbo serve [-config FILE]       run the server
+  webdavturbo check-config [-config FILE] validate a configuration file
+  webdavturbo hash-password              read a password from stdin, print a bcrypt hash
+  webdavturbo version                    print the version
 `, version)
 }
 
@@ -79,14 +79,14 @@ func main() {
 		os.Exit(2)
 	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "davstation:", err)
+		fmt.Fprintln(os.Stderr, "webdavturbo:", err)
 		os.Exit(1)
 	}
 }
 
 func configFlag(args []string, name string) (string, error) {
 	fs := flag.NewFlagSet(name, flag.ContinueOnError)
-	cfg := fs.String("config", "davstation.yaml", "configuration file")
+	cfg := fs.String("config", "webdavturbo.yaml", "configuration file")
 	if err := fs.Parse(args); err != nil {
 		return "", err
 	}
@@ -442,7 +442,7 @@ func ensureSelfSigned(dir string) (string, string, error) {
 	host, _ := os.Hostname()
 	tmpl := &x509.Certificate{
 		SerialNumber:          serial,
-		Subject:               pkix.Name{CommonName: host, Organization: []string{"DavStation self-signed"}},
+		Subject:               pkix.Name{CommonName: host, Organization: []string{"WebDAV Turbo self-signed"}},
 		NotBefore:             time.Now().Add(-time.Hour),
 		NotAfter:              time.Now().AddDate(10, 0, 0),
 		KeyUsage:              x509.KeyUsageDigitalSignature,

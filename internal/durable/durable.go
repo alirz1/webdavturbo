@@ -9,7 +9,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/alirz1/davstation/internal/config"
+	"github.com/alirz1/webdavturbo/internal/config"
 )
 
 // Syncer flushes files. It is safe for concurrent use.

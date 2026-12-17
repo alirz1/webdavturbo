@@ -1,5 +1,5 @@
-# DavStation example configuration. Every key is optional unless noted.
-# Validate with: davstation check-config -config davstation.yaml
+# WebDAV Turbo example configuration. Every key is optional unless noted.
+# Validate with: webdavturbo check-config -config webdavturbo.yaml
 
 listen:
   address: ""            # all interfaces
@@ -9,10 +9,10 @@ listen:
   tls_key: ""
   trusted_proxies: []    # e.g. ["127.0.0.1/32"] when behind DSM reverse proxy
 
-data_dir: /var/packages/davstation/var   # locks, dead properties, checksum cache
+data_dir: /var/packages/webdavturbo/var   # locks, dead properties, checksum cache
 
 auth:
-  realm: DavStation
+  realm: WebDAV Turbo
   dsm: true              # verify DSM account passwords through the local DSM API
   dsm_url: http://127.0.0.1:5000
   cache_ttl: 10m
@@ -40,13 +40,13 @@ shares:
     durability: ""       # inherit, or batch | strict | none
     # rate_limit: {upload: 50MB, download: 100MB}   # bytes per second
   # An entry with no path publishes every shared folder on /volume*/ that
-  # sc-davstation can read, each under its own name (/photo/, /music/, ...),
+  # sc-webdavturbo can read, each under its own name (/photo/, /music/, ...),
   # with this entry's settings. Entries with a path still take precedence.
   # New or removed shared folders are picked up within 30 seconds.
   # - path: ""
   #   access: {rw: ["@administrators"]}
 
-users: []                # optional app passwords (davstation hash-password)
+users: []                # optional app passwords (webdavturbo hash-password)
 #  - name: phone
 #    password_hash: "$2a$10$..."
 #    read_only: true

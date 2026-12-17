@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/alirz1/davstation/internal/config"
+	"github.com/alirz1/webdavturbo/internal/config"
 )
 
 func TestCacheAndDSM(t *testing.T) {
@@ -49,7 +49,7 @@ func TestCacheAndDSM(t *testing.T) {
 	c := &config.Config{Users: []config.User{{Name: "dana", PasswordHash: h}}}
 	c.Auth.DSM = true
 	c.Auth.DSMURL = dsm.URL
-	c.Auth.DSMSession = "DavStation"
+	c.Auth.DSMSession = "WebDAV Turbo"
 	c.Auth.CacheTTL = config.Duration(time.Minute)
 	c.Auth.MaxFailures = 3
 	c.Auth.LockoutDuration = config.Duration(time.Minute)
@@ -112,7 +112,7 @@ func TestDSMRedirectAndErrors(t *testing.T) {
 		http.Redirect(w, r, tlsDSM.URL+r.URL.Path, http.StatusMovedPermanently)
 	}))
 	defer plain.Close()
-	v := NewDSMVerifier(plain.URL, "DavStation")
+	v := NewDSMVerifier(plain.URL, "WebDAV Turbo")
 	if err := v.Verify(context.Background(), "ali", "good"); err != nil {
 		t.Fatalf("redirected login: %v", err)
 	}
@@ -154,7 +154,7 @@ func TestDSMRejectsPost(t *testing.T) {
 		w.Write([]byte(`{"success":true}`))
 	}))
 	defer dsm.Close()
-	v := NewDSMVerifier(dsm.URL, "DavStation")
+	v := NewDSMVerifier(dsm.URL, "WebDAV Turbo")
 	for i := 0; i < 2; i++ {
 		if err := v.Verify(context.Background(), "ali", "p&ss word"); err != nil {
 			t.Fatalf("GET fallback: %v", err)
@@ -196,7 +196,7 @@ func TestDSMSkipsWebStation(t *testing.T) {
 	synoinfoPath = info
 	defer func() { synoinfoPath = old }()
 
-	v := NewDSMVerifier(web.URL, "DavStation")
+	v := NewDSMVerifier(web.URL, "WebDAV Turbo")
 	if err := v.Verify(context.Background(), "ali", "right"); err != nil {
 		t.Fatalf("verify: %v", err)
 	}
