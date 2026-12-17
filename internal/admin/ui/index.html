@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>DavStation settings</title>
+<link rel="stylesheet" href="?asset=app.css">
+<script src="?asset=app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <img src="?asset=icon.png" alt="" width="32" height="32">
+  <h1>DavStation</h1>
+  <span id="status" class="pill">Loading…</span>
+  <span class="spacer"></span>
+  <span id="dirty" class="dirty" hidden>Unsaved changes</span>
+  <button id="revert" class="secondary" disabled>Revert</button>
+  <button id="save" disabled>Save and apply</button>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+  <button role="tab" data-tab="shares">Shared folders</button>
+  <button role="tab" data-tab="accounts">Sign-in</button>
+  <button role="tab" data-tab="network">Network</button>
+  <button role="tab" data-tab="performance">Performance</button>
+  <button role="tab" data-tab="logging">Logging</button>
+</nav>
+<div id="banner" class="banner" hidden></div>
+<main id="main">
+  <section data-panel="overview"></section>
+  <section data-panel="shares" hidden></section>
+  <section data-panel="accounts" hidden></section>
+  <section data-panel="network" hidden></section>
+  <section data-panel="performance" hidden></section>
+  <section data-panel="logging" hidden></section>
+</main>
+</body>
+</html>

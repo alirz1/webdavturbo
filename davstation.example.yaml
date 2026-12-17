@@ -1,0 +1,73 @@
+# DavStation example configuration. Every key is optional unless noted.
+# Validate with: davstation check-config -config davstation.yaml
+
+listen:
+  address: ""            # all interfaces
+  http_port: 5015        # 0 disables plain HTTP
+  https_port: 5016       # 0 disables HTTPS
+  tls_cert: auto         # "auto" = self-signed cert kept in data_dir, or a PEM path
+  tls_key: ""
+  trusted_proxies: []    # e.g. ["127.0.0.1/32"] when behind DSM reverse proxy
+
+data_dir: /var/packages/davstation/var   # locks, dead properties, checksum cache
+
+auth:
+  realm: DavStation
+  dsm: true              # verify DSM account passwords through the local DSM API
+  dsm_url: http://127.0.0.1:5000
+  cache_ttl: 10m
+  # After cache_ttl, a remembered password is still accepted for stale_ttl while
+  # it is re-checked in the background (no wait for a DSM login after idle).
+  # -1s disables.
+  stale_ttl: 12h
+  # Basic auth over plain HTTP: never | lan | always. "lan" allows loopback,
+  # private ranges, link-local and 100.64.0.0/10, plus lan_networks below.
+  insecure_basic: lan
+  lan_networks: []       # add your WireGuard subnet here, e.g. ["10.8.0.0/24"]
+  max_failures: 10
+  lockout_duration: 15m
+
+shares:
+  - name: webdav         # URL: /webdav/
+    path: /volume1/webdav  # leave empty for all shared folders (see below)
+    read_only: false
+    anonymous: false     # anonymous read-only access
+    access:
+      rw: ["@administrators"]   # users, @groups or "*"
+      ro: []
+    depth_infinity: true
+    recycle_bin: true    # DELETE moves into #recycle
+    durability: ""       # inherit, or batch | strict | none
+    # rate_limit: {upload: 50MB, download: 100MB}   # bytes per second
+  # An entry with no path publishes every shared folder on /volume*/ that
+  # sc-davstation can read, each under its own name (/photo/, /music/, ...),
+  # with this entry's settings. Entries with a path still take precedence.
+  # New or removed shared folders are picked up within 30 seconds.
+  # - path: ""
+  #   access: {rw: ["@administrators"]}
+
+users: []                # optional app passwords (davstation hash-password)
+#  - name: phone
+#    password_hash: "$2a$10$..."
+#    read_only: true
+#    shares: [webdav]
+
+limits:
+  propfind_max_entries: 1000000
+  propfind_max_duration: 10m
+  max_tree_streams_per_user: 4
+  walk_workers: 0        # 0 = auto (CPU count)
+  group_rate_limits: {}  # e.g. {users: {upload: 20MB, download: 20MB}}
+
+durability:
+  mode: batch            # batch (syncfs within batch_interval) | strict | none
+  batch_interval: 1s      # each syncfs commits the whole volume; shorter means more disk flushes
+
+logging:
+  level: info
+  transfer_log: ""       # path for JSON-lines transfer log, empty disables
+  transfer_log_reads: false
+
+checksums: [sha1, md5]   # computed while uploading, served as oc:checksums
+compression:
+  enabled: true          # zstd/gzip for PROPFIND and tree listings
