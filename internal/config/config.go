@@ -342,7 +342,7 @@ func (c *Config) ExpandAutoShares() error {
 	c.Shares = out
 	c.AutoShares = true
 	if len(c.Shares) == 0 {
-		return fmt.Errorf("config: no shared folder on %s is readable by DavStation; give sc-davstation permission in Control Panel > Shared Folder > Edit > Permissions > System internal user", VolumeGlob)
+		return fmt.Errorf("config: no shared folder on %s is readable by WebDAV Turbo; give sc-davstation permission in Control Panel > Shared Folder > Edit > Permissions > System internal user", VolumeGlob)
 	}
 	return nil
 }

@@ -130,13 +130,13 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			details = ae.Details
 		}
 		writeJSON(w, http.StatusUnauthorized, map[string]any{
-			"error":   "DavStation could not confirm your DSM sign-in. Sign in to DSM, then open DavStation from the main menu.",
+			"error":   "WebDAV Turbo could not confirm your DSM sign-in. Sign in to DSM, then open WebDAV Turbo from the main menu.",
 			"details": details,
 		})
 		return
 	}
 	if !h.o.IsAdmin(userName) {
-		h.jsonOrPage(w, r, http.StatusForbidden, "Only members of the administrators group can change DavStation settings.")
+		h.jsonOrPage(w, r, http.StatusForbidden, "Only members of the administrators group can change WebDAV Turbo settings.")
 		return
 	}
 	switch api := q.Get("api"); api {
@@ -164,7 +164,7 @@ func (h *handler) jsonOrPage(w http.ResponseWriter, r *http.Request, code int, m
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(code)
-	fmt.Fprintf(w, `<!DOCTYPE html><html><head><meta charset="utf-8"><title>DavStation</title><link rel="stylesheet" href="?asset=app.css"></head><body><main class="notice"><h1>DavStation</h1><p>%s</p></main></body></html>`, htmlEscape(msg))
+	fmt.Fprintf(w, `<!DOCTYPE html><html><head><meta charset="utf-8"><title>WebDAV Turbo</title><link rel="stylesheet" href="?asset=app.css"></head><body><main class="notice"><h1>DavStation</h1><p>%s</p></main></body></html>`, htmlEscape(msg))
 }
 
 var assetTypes = map[string]string{
@@ -451,7 +451,7 @@ func checkApplicable(c *config.Config, cur *config.Config) []string {
 	for _, s := range c.Shares {
 		fi, err := os.Stat(s.Path)
 		if err != nil || !fi.IsDir() {
-			out = append(out, fmt.Sprintf("shared folder %q: %s is not accessible to DavStation (give sc-davstation permission in Control Panel > Shared Folder)", s.Name, s.Path))
+			out = append(out, fmt.Sprintf("shared folder %q: %s is not accessible to WebDAV Turbo (give sc-davstation permission in Control Panel > Shared Folder)", s.Name, s.Path))
 		}
 	}
 	inUse := map[int]bool{}
@@ -506,7 +506,7 @@ func marshalConfig(c *config.Config) ([]byte, error) {
 	}
 	prune(&n, keep)
 	var buf bytes.Buffer
-	buf.WriteString("# DavStation configuration, written by the settings app.\n# Every option: /var/packages/davstation/target/share/davstation.example.yaml\n\n")
+	buf.WriteString("# WebDAV Turbo configuration, written by the settings app.\n# Every option: /var/packages/davstation/target/share/davstation.example.yaml\n\n")
 	enc := yaml.NewEncoder(&buf)
 	enc.SetIndent(2)
 	if err := enc.Encode(&n); err != nil {

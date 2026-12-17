@@ -206,14 +206,14 @@ function folderSelect(share, i) {
       renderPanel("shares");
     },
   },
-  el("option", { value: "", text: "All shared folders DavStation can access", selected: cur === "" ? "selected" : undefined }),
+  el("option", { value: "", text: "All shared folders WebDAV Turbo can access", selected: cur === "" ? "selected" : undefined }),
   folders.map((f) => el("option", { value: f.path, selected: f.path === cur ? "selected" : undefined, text: f.path + (f.accessible ? "" : "  (no access)") })),
   el("option", { value: "__custom", selected: cur && !known ? "selected" : undefined, text: "Other path…" }));
   const custom = el("input", { type: "text", value: cur, placeholder: "/volume1/folder/subfolder", hidden: known || !cur ? true : undefined,
     oninput: (e) => set(S.cfg, ["shares", i, "path"], e.target.value.trim()) });
   const f = folders.find((x) => x.path === cur);
   const auto = cur === "" ? el("div", { class: "help", text: "Every shared folder on your volumes that sc-davstation can read is published under its own name, with the settings below. New shared folders appear within 30 seconds. Folders listed in other entries keep their own settings." }) : null;
-  const warn = f && !f.writable ? el("div", { class: "warnline", text: "DavStation cannot write here. In Control Panel > Shared Folder > Edit > Permissions > System internal user, give sc-davstation Read/Write." }) : null;
+  const warn = f && !f.writable ? el("div", { class: "warnline", text: "WebDAV Turbo cannot write here. In Control Panel > Shared Folder > Edit > Permissions > System internal user, give sc-davstation Read/Write." }) : null;
   return el("div", {}, el("div", { class: "row" }, sel, custom), auto, warn);
 }
 
@@ -402,7 +402,7 @@ async function save() {
     changed();
     return;
   }
-  banner("Saved. DavStation is restarting with the new settings…", "ok");
+  banner("Saved. WebDAV Turbo is restarting with the new settings…", "ok");
   for (let i = 0; i < 12; i++) {
     await new Promise((r) => setTimeout(r, 1500));
     try {
@@ -415,7 +415,7 @@ async function save() {
     } catch (e) { /* keep waiting */ }
   }
   await load().catch(() => {});
-  banner("Saved, but DavStation is not answering yet. Check the log in /var/packages/davstation/var/davstation.log.", "error");
+  banner("Saved, but WebDAV Turbo is not answering yet. Check the log in /var/packages/davstation/var/davstation.log.", "error");
 }
 
 document.addEventListener("DOMContentLoaded", () => {
