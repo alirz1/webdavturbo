@@ -135,7 +135,7 @@ func TestUploadExpiry(t *testing.T) {
 
 func TestChunkedUploadReflink(t *testing.T) {
 	var st unix.Statfs_t
-	if err := unix.Statfs(os.TempDir(), &st); err != nil || st.Type != unix.BTRFS_SUPER_MAGIC {
+	if err := unix.Statfs(os.TempDir(), &st); err != nil || uint32(st.Type) != uint32(unix.BTRFS_SUPER_MAGIC) {
 		t.Skip("TMPDIR is not on Btrfs")
 	}
 	e := newEnv(t, nil)

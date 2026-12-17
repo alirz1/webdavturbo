@@ -184,7 +184,7 @@ func preallocate(f *os.File, n int64) {
 	// cannot reserve space for later writes and splits the preallocated
 	// extent on every write, so it only adds work.
 	var st unix.Statfs_t
-	if unix.Fstatfs(int(f.Fd()), &st) == nil && st.Type == unix.BTRFS_SUPER_MAGIC {
+	if unix.Fstatfs(int(f.Fd()), &st) == nil && uint32(st.Type) == uint32(unix.BTRFS_SUPER_MAGIC) {
 		return
 	}
 	_ = unix.Fallocate(int(f.Fd()), unix.FALLOC_FL_KEEP_SIZE, 0, n)

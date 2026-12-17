@@ -723,7 +723,7 @@ func dsmPrincipals() (users, groups []string) {
 		return err == nil && id >= 1024 && id < 65534 && !strings.HasPrefix(f[0], "sc-")
 	})
 	groups = readNames("/etc/group", func(f []string) bool {
-		id, err := strconv.Atoi(f[2])
+		id, err := strconv.ParseInt(f[2], 10, 64)
 		if err != nil || strings.HasPrefix(f[0], "sc-") {
 			return false
 		}
