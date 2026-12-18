@@ -191,7 +191,12 @@ func (s *Store) flushLocked() error {
 		s.mu.Unlock()
 		return nil
 	}
-	p := s.pending
+	// Snapshot: PutChecksum keeps writing to s.pending while the transaction
+	// below runs without s.mu, so it must not iterate the live map.
+	p := make(map[string]Checksum, len(s.pending))
+	for k, c := range s.pending {
+		p[k] = c
+	}
 	s.mu.Unlock()
 	err := s.db.Update(func(tx *bolt.Tx) error {
 		b := tx.Bucket(bucketSums)
