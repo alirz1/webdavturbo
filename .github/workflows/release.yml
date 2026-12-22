@@ -1,0 +1,106 @@
+name: Release
+
+# Builds the Synology SPKs for a version tag and attaches them, with SHA256
+# checksums, to the GitHub release for that tag. Needs no secrets: the default
+# GITHUB_TOKEN is enough.
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+*'
+
+permissions:
+  contents: write
+
+env:
+  # spksrc checkout that provides cross/webdavturbo and spk/webdavturbo.
+  # Pinned to a commit so a tag always builds the same way; bump it deliberately.
+  SPKSRC_REPO: alirz1/spksrc
+  SPKSRC_REF: 783ebed0ecb93a0c38e34b93c1d2105884da7360
+  # spksrc build image (toolchains and build tooling).
+  SPKSRC_IMAGE: ghcr.io/synocommunity/spksrc:latest
+
+jobs:
+  build:
+    name: Build ${{ matrix.arch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64-7.2, aarch64-7.2]
+    steps:
+      - name: Get version from tag
+        id: ver
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Check out spksrc
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SPKSRC_REPO }}
+          ref: ${{ env.SPKSRC_REF }}
+
+      - name: Set package version to the tag
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          sed -i "s/^PKG_VERS = .*/PKG_VERS = ${VERSION}/" cross/webdavturbo/Makefile
+          sed -i "s/^SPK_VERS = .*/SPK_VERS = ${VERSION}/" spk/webdavturbo/Makefile
+          sed -i "s/^SPK_REV = .*/SPK_REV = 1/" spk/webdavturbo/Makefile
+
+      - name: Build SPK
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          docker run --rm -v "$PWD":/spksrc -w /spksrc -e ARCH \
+            "$SPKSRC_IMAGE" /bin/bash -euxo pipefail -c '
+              make setup-synocommunity
+              # Fetch the tag archive and regenerate its checksums for this version.
+              make -C cross/webdavturbo digests
+              make "arch-${ARCH%%-*}-${ARCH##*-}" -C spk/webdavturbo
+            '
+
+      - name: Collect SPK and checksum
+        run: |
+          mkdir -p dist
+          cp packages/webdavturbo_*.spk dist/
+          cd dist
+          ls -l
+          sha256sum *.spk > "SHA256SUMS-${{ matrix.arch }}.txt"
+          cat "SHA256SUMS-${{ matrix.arch }}.txt"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spk-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: Attach to release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Combine checksums
+        run: |
+          cd dist
+          cat SHA256SUMS-*.txt | sort -k2 > SHA256SUMS.txt
+          rm SHA256SUMS-*.txt
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* \
+              --title "WebDAV Turbo ${GITHUB_REF_NAME#v}" --generate-notes \
+              --verify-tag
+          fi
